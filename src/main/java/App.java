@@ -55,48 +55,8 @@ public final class App
 
   private final Contract contract;
   private int recordCount = 0;
-  private boolean hasAccess = false;
   private int keyCount = 0;
   private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
-
-  /* public static void main(final String[] args) throws Exception
-  {
-    // The gRPC client connection should be shared by all Gateway connections to
-    // this endpoint.
-    var channel = App.newGrpcConnection();
-
-    var builder = Gateway.newInstance()
-      .identity(App.newIdentity())
-      .signer(App.newSigner())
-      .hash(Hash.SHA256)
-      .connection(channel)
-      // Default timeouts for different gRPC calls
-      .evaluateOptions(options -> options.withDeadlineAfter(5, TimeUnit.SECONDS))
-      .endorseOptions(options -> options.withDeadlineAfter(15, TimeUnit.SECONDS))
-      .submitOptions(options -> options.withDeadlineAfter(5, TimeUnit.SECONDS))
-      .commitStatusOptions(options -> options.withDeadlineAfter(1, TimeUnit.MINUTES));
-
-    try (var gateway = builder.connect())
-    {
-      String lock = "door1";
-      App myApp = new App(gateway);
-      myApp.countAllRecords();
-      myApp.countAllLocks();
-      myApp.createLock("A1", "Tyler Evans", lock);
-      myApp.createLock("B2", "Carson Milano", lock);
-      String recordID1 = myApp.createRecord("A2", lock);
-      myApp.getAccess(recordID1);
-      myApp.createRecord("A1", lock);
-      myApp.getAccess(myApp.createRecord("B1", lock));
-      myApp.createRecord("B2", lock);
-      myApp.getAllRecords();
-      myApp.getAllLocks();
-    }
-    finally {
-      channel.shutdownNow().awaitTermination(5, TimeUnit.SECONDS);
-    }
-  }
-   */
 
   public static ManagedChannel newGrpcConnection() throws IOException
   {
@@ -159,7 +119,7 @@ public final class App
   /**
    * Evaluate a transaction to query ledger state.
    */
-  private void getAllLocks() throws GatewayException
+  public void getAllLocks() throws GatewayException
   {
     System.out.println("\n--> Evaluate Transaction: GetAllLocks, function returns all the current locks on the ledger");
 
@@ -168,30 +128,25 @@ public final class App
     System.out.println("*** Result: " + prettyJson(result));
   }
 
-  private void getAccess(String recordID) throws GatewayException
+  private boolean getAccess(String recordID) throws GatewayException
   {
     byte[] result = contract.evaluateTransaction("GetAccess", recordID);
-    hasAccess = Boolean.parseBoolean(new String(result, StandardCharsets.UTF_8));
 
-    if (hasAccess) {
-      System.out.println("Access granted!");
-    } else {
-      System.out.println("Access denied!");
-    }
+    boolean hasAccess = Boolean.parseBoolean(new String(result, StandardCharsets.UTF_8));
+
+    return hasAccess;
   }
 
-  private void countAllRecords() throws GatewayException
+  public void countAllRecords() throws GatewayException
   {
     byte[] result = contract.evaluateTransaction("CountAllRecords");
     recordCount = Integer.parseInt(new String(result, StandardCharsets.UTF_8));
-    System.out.println("Record count:" + recordCount);
   }
 
-  private void countAllLocks() throws GatewayException
+  public void countAllLocks() throws GatewayException
   {
     byte[] result = contract.evaluateTransaction("CountAllLocks");
     keyCount = Integer.parseInt(new String(result, StandardCharsets.UTF_8));
-    System.out.println("Key count:" + keyCount);
   }
 
   private String prettyJson(final byte[] json)
@@ -209,23 +164,23 @@ public final class App
    * Submit a transaction synchronously, blocking until it has been committed to
    * the ledger.
    */
-  private String createRecord(String key, String lockID) throws EndorseException, SubmitException, CommitStatusException, CommitException, GatewayException
+  public boolean createRecord(String key, String lockID) throws EndorseException, SubmitException, CommitStatusException, CommitException, GatewayException
   {
-    System.out.println("\n--> Submit Transaction: CreateRecord, creates new record with ID, lock, key, owner, time and access arguments");
-
     Instant time = Instant.now();
 
-    recordCount += 1;
+    countAllRecords();
+    recordCount++;
+
     String recordID = "record" + recordCount;
 
     contract.submitTransaction("CreateRecord",
       recordID, lockID, key, time.toString());
 
-    System.out.println("Record created: " + recordID);
+    boolean access =  getAccess(recordID);
 
-    System.out.println("*** All transactions committed successfully");
+    System.out.println("Record " + recordID + " created with access " + access);
 
-    return recordID;
+    return access;
   }
 
   /**
@@ -234,13 +189,20 @@ public final class App
    */
   private void createLock(String key, String owner, String lockID) throws EndorseException, SubmitException, CommitStatusException, CommitException, GatewayException
   {
-    System.out.println("\n--> Submit Transaction: CreateLock, creates new valid key with keyID, lock, and owner arguments");
+    countAllLocks();
+    keyCount++;
 
-    keyCount += 1;
     lockID += "_" + keyCount;
 
     contract.submitTransaction("CreateLock", lockID, key, owner);
+
     System.out.println("Lock created " + lockID + " with key: " + key);
+  }
+
+  public void storeKeys(String lockID) throws EndorseException, SubmitException, CommitStatusException, CommitException, GatewayException
+  {
+    createLock("68BF6CE3", "Tyler Evans", lockID);
+    createLock("6822D5E3", "Carson Milano", lockID);
   }
 
 }
