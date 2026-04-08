@@ -87,6 +87,32 @@ public class SmartLockController {
     Scanner scanner = new Scanner(System.in);
     boolean running = true;
 
+    //Hyperledger Fabric Network Connection
+
+    // The gRPC client connection should be shared by all Gateway connections to
+    // this endpoint.
+    var channel = App.newGrpcConnection();
+
+    var builder = Gateway.newInstance()
+      .identity(App.newIdentity())
+      .signer(App.newSigner())
+      .hash(Hash.SHA256)
+      .connection(channel)
+      // Default timeouts for different gRPC calls
+      .evaluateOptions(options -> options.withDeadlineAfter(5, TimeUnit.SECONDS))
+      .endorseOptions(options -> options.withDeadlineAfter(15, TimeUnit.SECONDS))
+      .submitOptions(options -> options.withDeadlineAfter(5, TimeUnit.SECONDS))
+      .commitStatusOptions(options -> options.withDeadlineAfter(1, TimeUnit.MINUTES));
+
+    var gateway = builder.connect()
+    App myApp = new App(gateway);
+
+    //Only one door lock in example
+    String lockID = "door1";
+
+    //Create Valid Keys
+    myApp.storeKeys(lockID);
+
     // Main Menu to test functions
     System.out.println("\n========================================");
     System.out.println("   BLOCKLOCK FUNCTION TEST MENU");
