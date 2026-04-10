@@ -1,10 +1,73 @@
+package com.example.lock;
+
 import com.pi4j.Pi4J;
 import com.pi4j.context.Context;
 import com.pi4j.io.gpio.digital.*;
 import com.pi4j.io.pwm.Pwm;
 import Java.util.Scanner;
 
-  public static void main(String[] args) throws Exception {
+public static void main(String[] args) throws Exception {
+
+    SmartLockController lock = new SmartLockController();
+
+    // Setup NFC reader
+    TerminalFactory factory = TerminalFactory.getDefault();
+    List<CardTerminal> terminals = factory.terminals().list();
+
+    if (terminals.isEmpty()) {
+      System.out.println("No NFC reader found.");
+      return;
+    }
+
+    CardTerminal terminal = terminals.get(0);
+
+    System.out.println("Smart Lock Ready - Waiting for card...");
+
+    while (true) {
+
+      // Wait for card
+      terminal.waitForCardPresent(0);
+
+      // Connect to card
+      Card card = terminal.connect("*");
+      CardChannel channel = card.getBasicChannel();
+
+      // APDU command to get UID
+      byte[] getUID = new byte[] {
+        (byte)0xFF, (byte)0xCA, 0x00, 0x00, 0x00
+      };
+
+      ResponseAPDU response = channel.transmit(new CommandAPDU(getUID));
+      byte[] uidBytes = response.getData();
+
+      // Convert UID to string
+      StringBuilder uid = new StringBuilder();
+      for (byte b : uidBytes) {
+        uid.append(String.format("%02X", b));
+      }
+
+      String cardUID = uid.toString();
+      int cardNumber = getCardID(cardUID);
+      System.out.println("Card detected: " + cardNumber);
+
+      //  Check access
+      if (cardNumber == 1 || cardNumber == 2) {
+        System.out.println("Access Granted");
+        lock.unlock();
+        lock.validAttempt();
+
+        Thread.sleep(3000);
+        lock.lock();
+      } else {
+        System.out.println("Access Denied");
+        lock.invalidAttempt();
+      }
+
+      // Wait until card is removed before scanning again
+      terminal.waitForCardAbsent(0);
+    }
+
+ /* public static void main(String[] args) throws Exception {
     SmartLockController lock = new SmartLockController();
     Scanner scanner = new Scanner(System.in);
     boolean running = true;
@@ -186,3 +249,4 @@ import Java.util.Scanner;
     System.out.println("\nProgram terminated. Goodbye!");
   }
 }
+*/
