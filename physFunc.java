@@ -67,7 +67,7 @@ public class SmartLockController {
     return cardMap.getOrDefault(uid, 3);
   }
 
-  public static void main(String[] args) throws Exception {
+/*  public static void main(String[] args) throws Exception {
 
     SmartLockController lock = new SmartLockController();
 
@@ -127,5 +127,5 @@ public class SmartLockController {
       // Wait until card is removed before scanning again
       terminal.waitForCardAbsent(0);
     }
-  }
+  }*/
 }
