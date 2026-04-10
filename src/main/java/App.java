@@ -201,8 +201,13 @@ public final class App
 
   public void storeKeys(String lockID) throws EndorseException, SubmitException, CommitStatusException, CommitException, GatewayException
   {
-    createLock("68BF6CE3", "Tyler Evans", lockID);
-    createLock("6822D5E3", "Carson Milano", lockID);
+    countAllLocks();
+
+    if (keyCount < 2)
+    {
+      createLock("68BF6CE3", "Tyler Evans", lockID);
+      createLock("6822D5E3", "Carson Milano", lockID);
+    }
   }
 
 }
