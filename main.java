@@ -8,6 +8,32 @@ import Java.util.Scanner;
 
 public static void main(String[] args) throws Exception {
 
+    //Hyperledger Fabric Network Connection
+
+    // The gRPC client connection should be shared by all Gateway connections to
+    // this endpoint.
+    var channel = App.newGrpcConnection();
+
+    var builder = Gateway.newInstance()
+      .identity(App.newIdentity())
+      .signer(App.newSigner())
+      .hash(Hash.SHA256)
+      .connection(channel)
+      // Default timeouts for different gRPC calls
+      .evaluateOptions(options -> options.withDeadlineAfter(5, TimeUnit.SECONDS))
+      .endorseOptions(options -> options.withDeadlineAfter(15, TimeUnit.SECONDS))
+      .submitOptions(options -> options.withDeadlineAfter(5, TimeUnit.SECONDS))
+      .commitStatusOptions(options -> options.withDeadlineAfter(1, TimeUnit.MINUTES));
+
+    var gateway = builder.connect()
+    App myApp = new App(gateway);
+
+    //Only one door lock in example
+    String lockID = "door1";
+
+    //Create Valid Keys
+    myApp.storeKeys(lockID);
+
     SmartLockController lock = new SmartLockController();
 
     // Setup NFC reader
@@ -47,11 +73,14 @@ public static void main(String[] args) throws Exception {
       }
 
       String cardUID = uid.toString();
+      System.out.println("Card detected");
+        
       int cardNumber = getCardID(cardUID);
       System.out.println("Card detected: " + cardNumber);
+      boolean access = App.createRecord(cardUID, lockID)
 
       //  Check access
-      if (cardNumber == 1 || cardNumber == 2) {
+      if (access) {
         System.out.println("Access Granted");
         lock.unlock();
         lock.validAttempt();
@@ -62,6 +91,7 @@ public static void main(String[] args) throws Exception {
         System.out.println("Access Denied");
         lock.invalidAttempt();
       }
+      
 
       // Wait until card is removed before scanning again
       terminal.waitForCardAbsent(0);
