@@ -1,14 +1,5 @@
 package com.example.lock;
 
-import com.pi4j.Pi4J;
-import com.pi4j.context.Context;
-import com.pi4j.io.gpio.digital.*;
-import com.pi4j.io.pwm.Pwm;
-import com.pi4j.io.pwm.PwmType;
-import com.pi4j.plugin.pigpio.PiGpioPlugin;
-import com.pi4j.plugin.raspberrypi.RaspberryPiPlugin;
-import com.pi4j.plugin.raspberrypi.platform.RaspberryPiPlatform;
-import com.pi4j.plugin.linuxfs.provider.gpio.digital.LinuxFsDigitalOutputProviderImpl;
 import javax.smartcardio.*;
 import java.util.List;
 import java.util.Set;
