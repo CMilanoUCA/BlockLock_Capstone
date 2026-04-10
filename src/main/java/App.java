@@ -50,7 +50,7 @@ public final class App
   private static final Path TLS_CERT_PATH = CRYPTO_PATH.resolve(Paths.get("peers/peer0.org1.example.com/tls/ca.crt"));
 
   // Gateway peer end point.
-  private static final String PEER_ENDPOINT = "10.252.4.50:7051";
+  private static final String PEER_ENDPOINT = "10.252.4.28:7051";
   private static final String OVERRIDE_AUTH = "peer0.org1.example.com";
 
   private final Contract contract;
