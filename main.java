@@ -75,8 +75,9 @@ public static void main(String[] args) throws Exception {
       String cardUID = uid.toString();
       System.out.println("Card detected");
         
-      int cardNumber = getCardID(cardUID);
-      System.out.println("Card detected: " + cardNumber);
+      //int cardNumber = getCardID(cardUID);
+      //System.out.println("Card detected: " + cardNumber);
+        
       boolean access = App.createRecord(cardUID, lockID)
 
       //  Check access
