@@ -33,5 +33,5 @@ compileJava {
 
 application {
     // Define the main class for the application.
-    mainClass = 'App'
+    mainClass = 'com.example.lock.Main'
 }
