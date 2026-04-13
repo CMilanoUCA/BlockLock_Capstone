@@ -3,6 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
+package com.example.lock;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
