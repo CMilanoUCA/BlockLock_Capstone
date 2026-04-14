@@ -53,17 +53,18 @@ public class SmartLockController {
     setGPIO(24, 0);
   }
 
-  public static boolean isAuthorized(String uid) {
+    //These functions are no longer needed, as hard coded ID's are not good for security. Deletion will happen after testing.
+  /*public static boolean isAuthorized(String uid) {
     Set<String> allowedUIDs = new HashSet<>(Arrays.asList(
       "68BF6CE3", "6822D5E3"));
     return allowedUIDs.contains(uid);
-  }
+  }*/
 
-  public static int getCardID(String uid) {
+  /*public static int getCardID(String uid) {
     Map<String, Integer> cardMap = new HashMap<>();
     cardMap.put("68BF6CE3", 1);
     cardMap.put("6822D5E3", 2);
 
     return cardMap.getOrDefault(uid, 3);
-  }
+  }*/
 }
